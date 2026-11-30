@@ -1,3 +1,4 @@
+# typed: false
 # frozen_string_literal: true
 
 RSpec::Matchers.define(:have_matching_package) do |expected_package, expected_package_todo|
@@ -24,11 +25,20 @@ RSpec::Matchers.define(:have_matching_package) do |expected_package, expected_pa
       type: violation.type,
       to_package_name: violation.to_package_name,
       class_name: violation.to_package_name,
-      files: violation.files
+      files: violation.files,
     }
   end
 
   def deep_hashify_package(package, package_todo)
+    hashified_package_todo = if package_todo.nil?
+      {}
+    else
+      {
+        pathname: package_todo.pathname.to_s,
+        violations: hashify_violations(package_todo.violations),
+      }
+    end
+
     {
       name: package.name,
       enforce_dependencies: package.enforce_dependencies,
@@ -36,14 +46,7 @@ RSpec::Matchers.define(:have_matching_package) do |expected_package, expected_pa
       owner: package.owner,
       metadata: package.metadata,
       dependencies: package.dependencies.sort,
-      package_todo: if package_todo.nil?
-                      {}
-                    else
-                      {
-                        pathname: package_todo.pathname.to_s,
-                        violations: hashify_violations(package_todo.violations)
-                      }
-                    end
+      package_todo: hashified_package_todo,
     }
   end
 

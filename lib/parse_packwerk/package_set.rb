@@ -1,8 +1,8 @@
 # typed: strict
 # frozen_string_literal: true
 
-require 'pathname'
-require 'bundler'
+require "pathname"
+require "bundler"
 
 module ParsePackwerk
   class PackageSet

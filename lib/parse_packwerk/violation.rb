@@ -12,12 +12,12 @@ module ParsePackwerk
 
     sig { returns(T::Boolean) }
     def dependency?
-      type == 'dependency'
+      type == "dependency"
     end
 
     sig { returns(T::Boolean) }
     def privacy?
-      type == 'privacy'
+      type == "privacy"
     end
   end
 end

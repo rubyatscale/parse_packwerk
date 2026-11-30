@@ -1,30 +1,31 @@
+# typed: false
 # frozen_string_literal: true
 
 RSpec.describe ParsePackwerk do
+  subject(:all_packages) do
+    ParsePackwerk.all
+  end
+
   before do
     write_packwerk_yml
     ParsePackwerk.bust_cache!
   end
 
   let(:write_packwerk_yml) do
-    write_file('packwerk.yml', <<~YML)
+    write_file("packwerk.yml", <<~YML)
       require:
         - packwerk-extensions
     YML
   end
 
-  subject(:all_packages) do
-    ParsePackwerk.all
-  end
-
-  describe '.all' do
-    context 'in empty app' do
+  describe ".all" do
+    context "in empty app" do
       it { is_expected.to be_empty }
     end
 
-    context 'in app with a trivial root package' do
+    context "in app with a trivial root package" do
       before do
-        write_file('package.yml', <<~CONTENTS)
+        write_file("package.yml", <<~CONTENTS)
           # This file represents the root package of the application
           # Please validate the configuration using `bin/packwerk validate` (for Rails applications) or running the auto generated
           # test case (for non-Rails projects). You can then use `packwerk check` to check your code.
@@ -50,7 +51,7 @@ RSpec.describe ParsePackwerk do
 
       let(:expected_package) do
         ParsePackwerk::Package.new(
-          name: '.',
+          name: ".",
           enforce_dependencies: false,
           enforce_privacy: false,
           dependencies: [],
@@ -61,28 +62,28 @@ RSpec.describe ParsePackwerk do
       end
 
       let(:expected_package_todo) do
-        ParsePackwerk::PackageTodo.from(Pathname.new('package_todo.yml'))
+        ParsePackwerk::PackageTodo.from(Pathname.new("package_todo.yml"))
       end
 
-      it 'correctly finds the package YML' do
-        expect(expected_package.yml).to eq Pathname.new('package.yml')
+      it "correctly finds the package YML" do
+        expect(expected_package.yml).to eq Pathname.new("package.yml")
       end
 
-      it 'correctly finds the package directory' do
-        expect(expected_package.directory).to eq Pathname.new('.')
+      it "correctly finds the package directory" do
+        expect(expected_package.directory).to eq Pathname.new(".")
       end
 
       it { is_expected.to have_matching_package expected_package, expected_package_todo }
     end
 
-    context 'in app that enforces privacy and dependencies' do
+    context "in app that enforces privacy and dependencies" do
       before do
-        write_file('packs/package1/package.yml', <<~CONTENTS)
+        write_file("packs/package1/package.yml", <<~CONTENTS)
           enforce_dependencies: true
           enforce_privacy: true
         CONTENTS
 
-        write_file('package.yml', <<~CONTENTS)
+        write_file("package.yml", <<~CONTENTS)
           # This file represents the root package of the application
           # Please validate the configuration using `bin/packwerk validate` (for Rails applications) or running the auto generated
           # test case (for non-Rails projects). You can then use `packwerk check` to check your code.
@@ -108,7 +109,7 @@ RSpec.describe ParsePackwerk do
 
       let(:expected_root_package) do
         ParsePackwerk::Package.new(
-          name: '.',
+          name: ".",
           enforce_dependencies: false,
           enforce_privacy: false,
           dependencies: [],
@@ -119,14 +120,16 @@ RSpec.describe ParsePackwerk do
       end
 
       let(:expected_root_package_todo) do
-        ParsePackwerk::PackageTodo.from(Pathname.new('package_todo.yml'))
+        ParsePackwerk::PackageTodo.from(Pathname.new("package_todo.yml"))
       end
 
-      it { is_expected.to have_matching_package expected_root_package, expected_root_package_todo }
+      let(:expected_domain_package_package_todo) do
+        ParsePackwerk::PackageTodo.from(Pathname.new("packs/package1/package_todo.yml"))
+      end
 
       let(:expected_domain_package) do
         ParsePackwerk::Package.new(
-          name: 'packs/package1',
+          name: "packs/package1",
           enforce_dependencies: true,
           enforce_privacy: true,
           dependencies: [],
@@ -136,30 +139,28 @@ RSpec.describe ParsePackwerk do
         )
       end
 
-      let(:expected_domain_package_package_todo) do
-        ParsePackwerk::PackageTodo.from(Pathname.new('packs/package1/package_todo.yml'))
+      it { is_expected.to have_matching_package expected_root_package, expected_root_package_todo }
+
+      it "correctly finds the package YML" do
+        expect(expected_domain_package.yml).to eq Pathname.new("packs/package1/package.yml")
       end
 
-      it 'correctly finds the package YML' do
-        expect(expected_domain_package.yml).to eq Pathname.new('packs/package1/package.yml')
-      end
-
-      it 'correctly finds the package directory' do
-        expect(expected_domain_package.directory).to eq Pathname.new('packs/package1')
+      it "correctly finds the package directory" do
+        expect(expected_domain_package.directory).to eq Pathname.new("packs/package1")
       end
 
       it { is_expected.to have_matching_package expected_domain_package, expected_domain_package_package_todo }
     end
 
-    context 'in app that has public_path' do
+    context "in app that has public_path" do
       before do
-        write_file('packs/package1/package.yml', <<~CONTENTS)
+        write_file("packs/package1/package.yml", <<~CONTENTS)
           enforce_dependencies: true
           enforce_privacy: true
           public_path: other/path
         CONTENTS
 
-        write_file('package.yml', <<~CONTENTS)
+        write_file("package.yml", <<~CONTENTS)
           # This file represents the root package of the application
           # Please validate the configuration using `bin/packwerk validate` (for Rails applications) or running the auto generated
           # test case (for non-Rails projects). You can then use `packwerk check` to check your code.
@@ -185,10 +186,10 @@ RSpec.describe ParsePackwerk do
 
       let(:expected_root_package) do
         ParsePackwerk::Package.new(
-          name: '.',
+          name: ".",
           enforce_dependencies: false,
           enforce_privacy: false,
-          public_path: 'app/public',
+          public_path: "app/public",
           dependencies: [],
           metadata: {},
           config: {},
@@ -197,17 +198,19 @@ RSpec.describe ParsePackwerk do
       end
 
       let(:expected_root_package_todo) do
-        ParsePackwerk::PackageTodo.from(Pathname.new('package_todo.yml'))
+        ParsePackwerk::PackageTodo.from(Pathname.new("package_todo.yml"))
       end
 
-      it { is_expected.to have_matching_package expected_root_package, expected_root_package_todo }
+      let(:expected_package_todo) do
+        ParsePackwerk::PackageTodo.from(Pathname.new("packs/package1/package_todo.yml"))
+      end
 
       let(:expected_domain_package) do
         ParsePackwerk::Package.new(
-          name: 'packs/package1',
+          name: "packs/package1",
           enforce_dependencies: true,
           enforce_privacy: true,
-          public_path: 'other/path',
+          public_path: "other/path",
           dependencies: [],
           metadata: {},
           config: {},
@@ -215,16 +218,14 @@ RSpec.describe ParsePackwerk do
         )
       end
 
-      let(:expected_package_todo) do
-        ParsePackwerk::PackageTodo.from(Pathname.new('packs/package1/package_todo.yml'))
-      end
+      it { is_expected.to have_matching_package expected_root_package, expected_root_package_todo }
 
       it { is_expected.to have_matching_package expected_domain_package, expected_package_todo }
     end
 
-    context 'package does not declare enforce_dependencies' do
+    context "package does not declare enforce_dependencies" do
       before do
-        write_file('package.yml', <<~CONTENTS)
+        write_file("package.yml", <<~CONTENTS)
 
           # A list of this package's dependencies
           # Note that packages in this list require their own `package.yml` file
@@ -233,17 +234,17 @@ RSpec.describe ParsePackwerk do
       end
 
       let(:valid_package) {
-        ParsePackwerk::Package.from(Pathname.new('package.yml'))
+        ParsePackwerk::Package.from(Pathname.new("package.yml"))
       }
 
-      it 'should be valid' do
+      it "should be valid" do
         expect { valid_package }.to_not raise_error
       end
     end
 
-    context 'in app that has metadata' do
+    context "in app that has metadata" do
       before do
-        write_file('packs/package1/package.yml', <<~CONTENTS)
+        write_file("packs/package1/package.yml", <<~CONTENTS)
           enforce_dependencies: true
           enforce_privacy: true
           metadata:
@@ -253,7 +254,7 @@ RSpec.describe ParsePackwerk do
             numeric_key: 123
         CONTENTS
 
-        write_file('package.yml', <<~CONTENTS)
+        write_file("package.yml", <<~CONTENTS)
           # This file represents the root package of the application
           # Please validate the configuration using `bin/packwerk validate` (for Rails applications) or running the auto generated
           # test case (for non-Rails projects). You can then use `packwerk check` to check your code.
@@ -279,7 +280,7 @@ RSpec.describe ParsePackwerk do
 
       let(:expected_root_package) do
         ParsePackwerk::Package.new(
-          name: '.',
+          name: ".",
           enforce_dependencies: false,
           enforce_privacy: false,
           dependencies: [],
@@ -290,92 +291,92 @@ RSpec.describe ParsePackwerk do
       end
 
       let(:expected_root_package_todo) do
-        ParsePackwerk::PackageTodo.from(Pathname.new('package_todo.yml'))
+        ParsePackwerk::PackageTodo.from(Pathname.new("package_todo.yml"))
       end
 
-      it { is_expected.to have_matching_package expected_root_package, expected_root_package_todo }
+      let(:expected_package_todo) do
+        ParsePackwerk::PackageTodo.from(Pathname.new("packs/package1/package_todo.yml"))
+      end
 
       let(:expected_domain_package) do
         ParsePackwerk::Package.new(
-          name: 'packs/package1',
+          name: "packs/package1",
           enforce_dependencies: true,
           enforce_privacy: true,
           dependencies: [],
           metadata: {
-            'string_key' => 'this_is_a_string',
-            'obviously_a_boolean_key' => false,
-            'not_obviously_a_boolean_key' => false,
-            'numeric_key' => 123
+            "string_key" => "this_is_a_string",
+            "obviously_a_boolean_key" => false,
+            "not_obviously_a_boolean_key" => false,
+            "numeric_key" => 123,
           },
           config: {},
           violations: []
         )
       end
 
-      let(:expected_package_todo) do
-        ParsePackwerk::PackageTodo.from(Pathname.new('packs/package1/package_todo.yml'))
-      end
+      it { is_expected.to have_matching_package expected_root_package, expected_root_package_todo }
 
       it { is_expected.to have_matching_package expected_domain_package, expected_package_todo }
     end
 
-    context 'in app that has a top-level owner' do
+    context "in app that has a top-level owner" do
       before do
-        write_file('packs/package1/package.yml', <<~CONTENTS)
+        write_file("packs/package1/package.yml", <<~CONTENTS)
           enforce_dependencies: true
           enforce_privacy: true
           owner: Mission > Team
           metadata:
             owner: Legacy Team
         CONTENTS
-        write_file('packs/package2/package.yml', <<~CONTENTS)
+        write_file("packs/package2/package.yml", <<~CONTENTS)
           enforce_dependencies: true
         CONTENTS
       end
 
-      it 'reads the top-level owner, separately from metadata' do
-        package = ParsePackwerk.find('packs/package1')
+      it "reads the top-level owner, separately from metadata" do
+        package = ParsePackwerk.find("packs/package1")
 
-        expect(package.owner).to eq 'Mission > Team'
-        expect(package.metadata).to eq('owner' => 'Legacy Team')
+        expect(package.owner).to eq "Mission > Team"
+        expect(package.metadata).to eq("owner" => "Legacy Team")
       end
 
-      it 'is nil for a package without one' do
-        expect(ParsePackwerk.find('packs/package2').owner).to be_nil
+      it "is nil for a package without one" do
+        expect(ParsePackwerk.find("packs/package2").owner).to be_nil
       end
 
-      it 'does not fall back to metadata.owner' do
-        write_file('packs/package2/package.yml', <<~CONTENTS)
+      it "does not fall back to metadata.owner" do
+        write_file("packs/package2/package.yml", <<~CONTENTS)
           enforce_dependencies: true
           metadata:
             owner: Legacy Team
         CONTENTS
 
-        expect(ParsePackwerk.find('packs/package2').owner).to be_nil
+        expect(ParsePackwerk.find("packs/package2").owner).to be_nil
       end
 
-      context 'when the owner is not a string' do
+      context "when the owner is not a string" do
         before do
-          write_file('packs/package1/package.yml', <<~CONTENTS)
+          write_file("packs/package1/package.yml", <<~CONTENTS)
             enforce_dependencies: true
             owner: 123
           CONTENTS
         end
 
-        it 'still loads the package, with a nil owner, and writes the value back unchanged' do
-          package = ParsePackwerk.find('packs/package1')
+        it "still loads the package, with a nil owner, and writes the value back unchanged" do
+          package = ParsePackwerk.find("packs/package1")
           expect(package.owner).to be_nil
 
           ParsePackwerk.write_package_yml!(package)
 
-          expect(YAML.load_file('packs/package1/package.yml')['owner']).to eq 123
+          expect(YAML.load_file("packs/package1/package.yml")["owner"]).to eq 123
         end
       end
     end
 
-    context 'in app that has violations' do
+    context "in app that has violations" do
       before do
-        write_file('packs/package2/package_todo.yml', <<~CONTENTS)
+        write_file("packs/package2/package_todo.yml", <<~CONTENTS)
           # This file contains a list of dependencies that are not part of the long term plan for ..
           # We should generally work to reduce this list, but not at the expense of actually getting work done.
           #
@@ -402,12 +403,12 @@ RSpec.describe ParsePackwerk do
               - root_file.rb
         CONTENTS
 
-        write_file('packs/package2/package.yml', <<~CONTENTS)
+        write_file("packs/package2/package.yml", <<~CONTENTS)
           enforce_dependencies: true
           enforce_privacy: true
         CONTENTS
 
-        write_file('packs/package1/package_todo.yml', <<~CONTENTS)
+        write_file("packs/package1/package_todo.yml", <<~CONTENTS)
           # This file contains a list of dependencies that are not part of the long term plan for ..
           # We should generally work to reduce this list, but not at the expense of actually getting work done.
           #
@@ -423,14 +424,14 @@ RSpec.describe ParsePackwerk do
               - packs/package2/lib/some_other_file.rb
         CONTENTS
 
-        write_file('packs/package1/package.yml', <<~CONTENTS)
+        write_file("packs/package1/package.yml", <<~CONTENTS)
           enforce_dependencies: true
           enforce_privacy: true
           dependencies:
             - packs/package2
         CONTENTS
 
-        write_file('package_todo.yml', <<~CONTENTS)
+        write_file("package_todo.yml", <<~CONTENTS)
           # This file contains a list of dependencies that are not part of the long term plan for ..
           # We should generally work to reduce this list, but not at the expense of actually getting work done.
           #
@@ -454,7 +455,7 @@ RSpec.describe ParsePackwerk do
               - extended/path/to/file.rb
         CONTENTS
 
-        write_file('package.yml', <<~CONTENTS)
+        write_file("package.yml", <<~CONTENTS)
           # This file represents the root package of the application
           # Please validate the configuration using `bin/packwerk validate` (for Rails applications) or running the auto generated
           # test case (for non-Rails projects). You can then use `packwerk check` to check your code.
@@ -481,10 +482,10 @@ RSpec.describe ParsePackwerk do
 
       let(:expected_root_package) do
         ParsePackwerk::Package.new(
-          name: '.',
+          name: ".",
           enforce_dependencies: true,
           enforce_privacy: false,
-          dependencies: ['packs/package2'],
+          dependencies: ["packs/package2"],
           metadata: {},
           config: {},
           violations: []
@@ -493,57 +494,53 @@ RSpec.describe ParsePackwerk do
 
       let(:expected_package_todo) do
         ParsePackwerk::PackageTodo.new(
-          pathname: Pathname.new('package_todo.yml'),
+          pathname: Pathname.new("package_todo.yml"),
           violations: [
             ParsePackwerk::Violation.new(
-              type: 'dependency',
-              to_package_name: 'packs/package1',
-              class_name: 'SomeConstant',
-              files: ['some_file.rb']
+              type: "dependency",
+              to_package_name: "packs/package1",
+              class_name: "SomeConstant",
+              files: ["some_file.rb"]
             ),
             ParsePackwerk::Violation.new(
-              type: 'privacy',
-              to_package_name: 'packs/package2',
-              class_name: 'SomePrivateConstant',
-              files: ['some_other_file.rb', 'path/to/file.rb', 'extended/path/to/file.rb']
-            )
+              type: "privacy",
+              to_package_name: "packs/package2",
+              class_name: "SomePrivateConstant",
+              files: ["some_other_file.rb", "path/to/file.rb", "extended/path/to/file.rb"]
+            ),
           ]
         )
       end
 
-      it { is_expected.to have_matching_package expected_root_package, expected_package_todo }
-
-      let(:expected_domain_package1) do
-        ParsePackwerk::Package.new(
-          name: 'packs/package1',
-          enforce_dependencies: true,
-          enforce_privacy: true,
-          dependencies: ['packs/package2'],
-          metadata: {},
-          config: {},
-          violations: []
-        )
-      end
-
-      let(:expected_package_todo1) do
+      let(:expected_domain_package_package_todo2) do
         ParsePackwerk::PackageTodo.new(
-          pathname: Pathname.new('packs/package1/package_todo.yml'),
+          pathname: Pathname.new("packs/package2/package_todo.yml"),
           violations: [
             ParsePackwerk::Violation.new(
-              type: 'privacy',
-              to_package_name: 'packs/package2',
-              class_name: 'SomePrivateConstant',
-              files: ['packs/package2/lib/some_other_file.rb']
-            )
+              type: "dependency",
+              to_package_name: "packs/package1",
+              class_name: "SomeConstant",
+              files: ["packs/package1/lib/some_file.rb"]
+            ),
+            ParsePackwerk::Violation.new(
+              type: "dependency",
+              to_package_name: ".",
+              class_name: "SomeRootConstant",
+              files: ["root_file.rb"]
+            ),
+            ParsePackwerk::Violation.new(
+              type: "dependency",
+              to_package_name: ".",
+              class_name: "SomeOtherRootConstant",
+              files: ["root_file.rb"]
+            ),
           ]
         )
       end
-
-      it { is_expected.to have_matching_package expected_domain_package1, expected_package_todo1 }
 
       let(:expected_domain_package2) do
         ParsePackwerk::Package.new(
-          name: 'packs/package2',
+          name: "packs/package2",
           enforce_dependencies: true,
           enforce_privacy: true,
           dependencies: [],
@@ -553,160 +550,164 @@ RSpec.describe ParsePackwerk do
         )
       end
 
-      let(:expected_domain_package_package_todo2) do
+      let(:expected_package_todo1) do
         ParsePackwerk::PackageTodo.new(
-          pathname: Pathname.new('packs/package2/package_todo.yml'),
+          pathname: Pathname.new("packs/package1/package_todo.yml"),
           violations: [
             ParsePackwerk::Violation.new(
-              type: 'dependency',
-              to_package_name: 'packs/package1',
-              class_name: 'SomeConstant',
-              files: ['packs/package1/lib/some_file.rb']
+              type: "privacy",
+              to_package_name: "packs/package2",
+              class_name: "SomePrivateConstant",
+              files: ["packs/package2/lib/some_other_file.rb"]
             ),
-            ParsePackwerk::Violation.new(
-              type: 'dependency',
-              to_package_name: '.',
-              class_name: 'SomeRootConstant',
-              files: ['root_file.rb']
-            ),
-            ParsePackwerk::Violation.new(
-              type: 'dependency',
-              to_package_name: '.',
-              class_name: 'SomeOtherRootConstant',
-              files: ['root_file.rb']
-            )
           ]
         )
       end
 
+      let(:expected_domain_package1) do
+        ParsePackwerk::Package.new(
+          name: "packs/package1",
+          enforce_dependencies: true,
+          enforce_privacy: true,
+          dependencies: ["packs/package2"],
+          metadata: {},
+          config: {},
+          violations: []
+        )
+      end
+
+      it { is_expected.to have_matching_package expected_root_package, expected_package_todo }
+
+      it { is_expected.to have_matching_package expected_domain_package1, expected_package_todo1 }
+
       it { is_expected.to have_matching_package expected_domain_package2, expected_domain_package_package_todo2 }
     end
 
-    context 'in an app that has specified package paths' do
-      context 'app has specified packs in a specific folder' do
+    context "in an app that has specified package paths" do
+      context "app has specified packs in a specific folder" do
         before do
-          write_file('packwerk.yml', <<~CONTENTS)
+          write_file("packwerk.yml", <<~CONTENTS)
             package_paths:
               - 'packs/*'
           CONTENTS
 
-          write_file('package.yml', <<~CONTENTS)
+          write_file("package.yml", <<~CONTENTS)
             enforce_dependencies: false
             enforce_privacy: false
           CONTENTS
 
-          write_file('packs/my_pack/package.yml', <<~CONTENTS)
+          write_file("packs/my_pack/package.yml", <<~CONTENTS)
             enforce_dependencies: false
             enforce_privacy: false
           CONTENTS
 
-          write_file('app/services/my_non_package_location/package.yml', <<~CONTENTS)
+          write_file("app/services/my_non_package_location/package.yml", <<~CONTENTS)
             enforce_dependencies: false
             enforce_privacy: false
           CONTENTS
         end
 
-        it 'includes the correct set of packages' do
+        it "includes the correct set of packages" do
           expect(all_packages.count).to eq 2
-          expect(all_packages.find { |p| p.name == '.' }).to_not be_nil
-          expect(all_packages.find { |p| p.name == 'packs/my_pack' }).to_not be_nil
+          expect(all_packages.find { |p| p.name == "." }).to_not be_nil
+          expect(all_packages.find { |p| p.name == "packs/my_pack" }).to_not be_nil
         end
       end
 
-      context 'app has excluded packs in a specific folder' do
+      context "app has excluded packs in a specific folder" do
         before do
-          write_file('packwerk.yml', <<~CONTENTS)
+          write_file("packwerk.yml", <<~CONTENTS)
             package_paths:
               - 'packs/*'
             exclude:
               - 'packs/pack_to_ignore/*'
           CONTENTS
 
-          write_file('package.yml', <<~CONTENTS)
+          write_file("package.yml", <<~CONTENTS)
             enforce_dependencies: false
             enforce_privacy: false
           CONTENTS
 
-          write_file('packs/my_pack/package.yml', <<~CONTENTS)
+          write_file("packs/my_pack/package.yml", <<~CONTENTS)
             enforce_dependencies: false
             enforce_privacy: false
           CONTENTS
 
-          write_file('packs/pack_to_ignore/package.yml', <<~CONTENTS)
+          write_file("packs/pack_to_ignore/package.yml", <<~CONTENTS)
             enforce_dependencies: false
             enforce_privacy: false
           CONTENTS
 
-          write_file('app/services/my_non_package_location/package.yml', <<~CONTENTS)
+          write_file("app/services/my_non_package_location/package.yml", <<~CONTENTS)
             enforce_dependencies: false
             enforce_privacy: false
           CONTENTS
         end
 
-        it 'includes the correct set of packages' do
+        it "includes the correct set of packages" do
           expect(all_packages.count).to eq 2
-          expect(all_packages.find { |p| p.name == '.' }).to_not be_nil
-          expect(all_packages.find { |p| p.name == 'packs/my_pack' }).to_not be_nil
+          expect(all_packages.find { |p| p.name == "." }).to_not be_nil
+          expect(all_packages.find { |p| p.name == "packs/my_pack" }).to_not be_nil
         end
       end
     end
 
-    context 'in an app with no root package' do
+    context "in an app with no root package" do
       before do
-        write_file('package.yml', <<~CONTENTS)
+        write_file("package.yml", <<~CONTENTS)
           enforce_dependencies: false
           enforce_privacy: false
         CONTENTS
 
-        write_file('packs/my_pack/package.yml', <<~CONTENTS)
+        write_file("packs/my_pack/package.yml", <<~CONTENTS)
           enforce_dependencies: false
           enforce_privacy: false
         CONTENTS
       end
 
-      it 'includes the correct set of packages' do
+      it "includes the correct set of packages" do
         expect(all_packages.count).to eq 2
-        expect(all_packages.find { |p| p.name == '.' }).to_not be_nil
-        expect(all_packages.find { |p| p.name == 'packs/my_pack' }).to_not be_nil
+        expect(all_packages.find { |p| p.name == "." }).to_not be_nil
+        expect(all_packages.find { |p| p.name == "packs/my_pack" }).to_not be_nil
       end
     end
 
-    context 'in an app with nested packs' do
+    context "in an app with nested packs" do
       before do
-        write_file('package.yml', <<~CONTENTS)
+        write_file("package.yml", <<~CONTENTS)
           enforce_dependencies: false
           enforce_privacy: false
         CONTENTS
 
-        write_file('packs/my_pack/package.yml', <<~CONTENTS)
+        write_file("packs/my_pack/package.yml", <<~CONTENTS)
           enforce_dependencies: false
           enforce_privacy: false
         CONTENTS
 
-        write_file('packs/my_pack/subpack/package.yml', <<~CONTENTS)
+        write_file("packs/my_pack/subpack/package.yml", <<~CONTENTS)
           enforce_dependencies: false
           enforce_privacy: false
         CONTENTS
       end
 
-      it 'includes the correct set of packages' do
+      it "includes the correct set of packages" do
         expect(all_packages.count).to eq 3
-        expect(all_packages.find { |p| p.name == '.' }).to_not be_nil
-        expect(all_packages.find { |p| p.name == 'packs/my_pack' }).to_not be_nil
-        expect(all_packages.find { |p| p.name == 'packs/my_pack/subpack' }).to_not be_nil
+        expect(all_packages.find { |p| p.name == "." }).to_not be_nil
+        expect(all_packages.find { |p| p.name == "packs/my_pack" }).to_not be_nil
+        expect(all_packages.find { |p| p.name == "packs/my_pack/subpack" }).to_not be_nil
       end
     end
 
-    context 'in an app that does not use privacy checker' do
+    context "in an app that does not use privacy checker" do
       before do
-        write_file('package.yml', <<~CONTENTS)
+        write_file("package.yml", <<~CONTENTS)
           enforce_dependencies: false
         CONTENTS
       end
 
       let(:expected_package) do
         ParsePackwerk::Package.new(
-          name: '.',
+          name: ".",
           enforce_dependencies: false,
           enforce_privacy: false,
           dependencies: [],
@@ -717,24 +718,24 @@ RSpec.describe ParsePackwerk do
       end
 
       let(:expected_package_todo) do
-        ParsePackwerk::PackageTodo.from(Pathname.new('package_todo.yml'))
+        ParsePackwerk::PackageTodo.from(Pathname.new("package_todo.yml"))
       end
 
-      it 'correctly finds the package YML' do
-        expect(expected_package.yml).to eq Pathname.new('package.yml')
+      it "correctly finds the package YML" do
+        expect(expected_package.yml).to eq Pathname.new("package.yml")
       end
 
-      it 'correctly finds the package directory' do
-        expect(expected_package.directory).to eq Pathname.new('.')
+      it "correctly finds the package directory" do
+        expect(expected_package.directory).to eq Pathname.new(".")
       end
 
       it { is_expected.to have_matching_package expected_package, expected_package_todo }
     end
 
-    context 'in app with an empty package.yml' do
+    context "in app with an empty package.yml" do
       let(:expected_package) do
         ParsePackwerk::Package.new(
-          name: 'packs/my_pack',
+          name: "packs/my_pack",
           enforce_dependencies: nil,
           enforce_privacy: false,
           dependencies: [],
@@ -749,42 +750,42 @@ RSpec.describe ParsePackwerk do
       end
 
       before do
-        write_file('packs/my_pack/package.yml', '')
+        write_file("packs/my_pack/package.yml", "")
       end
 
-      it 'parses the file and returns a package with empty values' do
+      it "parses the file and returns a package with empty values" do
         expect(subject).to have_matching_package(expected_package, expected_package_todo)
       end
     end
   end
 
-  describe 'ParsePackwerk::Package#violations' do
-    context 'in app with a trivial root package' do
+  describe "ParsePackwerk::Package#violations" do
+    context "in app with a trivial root package" do
       before do
-        write_file('package.yml', <<~CONTENTS)
+        write_file("package.yml", <<~CONTENTS)
           enforce_dependencies: false
           enforce_privacy: false
         CONTENTS
       end
 
-      it 'has no violations' do
-        expect(ParsePackwerk.find('.').violations).to be_empty
+      it "has no violations" do
+        expect(ParsePackwerk.find(".").violations).to be_empty
       end
     end
 
-    context 'in app that has violations' do
+    context "in app that has violations" do
       before do
-        write_file('package.yml', <<~CONTENTS)
+        write_file("package.yml", <<~CONTENTS)
           enforce_dependencies: true
           enforce_privacy: true
         CONTENTS
 
-        write_file('packs/my_pack/package.yml', <<~CONTENTS)
+        write_file("packs/my_pack/package.yml", <<~CONTENTS)
           enforce_dependencies: true
           enforce_privacy: true
         CONTENTS
 
-        write_file('packs/my_pack/package_todo.yml', <<~CONTENTS)
+        write_file("packs/my_pack/package_todo.yml", <<~CONTENTS)
           # This file contains a list of dependencies that are not part of the long term plan for ..
           # We should generally work to reduce this list, but not at the expense of actually getting work done.
           #
@@ -801,9 +802,9 @@ RSpec.describe ParsePackwerk do
         CONTENTS
       end
 
-      it 'has violations' do
-        expected_violation = ParsePackwerk::Violation.new(class_name: 'SomeRootConstant', files: ['packs/my_pack/my_file.rb'], to_package_name: '.', type: 'dependency')
-        actual_violations = ParsePackwerk.find('packs/my_pack').violations
+      it "has violations" do
+        expected_violation = ParsePackwerk::Violation.new(class_name: "SomeRootConstant", files: ["packs/my_pack/my_file.rb"], to_package_name: ".", type: "dependency")
+        actual_violations = ParsePackwerk.find("packs/my_pack").violations
         expect(actual_violations.count).to eq 1
         expect(actual_violations.first.class_name).to eq expected_violation.class_name
         expect(actual_violations.first.files).to eq expected_violation.files
@@ -813,99 +814,101 @@ RSpec.describe ParsePackwerk do
     end
   end
 
-  describe '.yml' do
+  describe ".yml" do
     let(:configuration) { ParsePackwerk.yml }
 
-    describe 'exclude' do
+    describe "exclude" do
       subject { configuration.exclude }
 
-      context 'when the configuration file is not present' do
-        it { is_expected.to contain_exactly(Bundler.bundle_path.join('**').to_s, '{bin,node_modules,script,tmp,vendor}/**/*') }
+      context "when the configuration file is not present" do
+        it { is_expected.to contain_exactly(Bundler.bundle_path.join("**").to_s, "{bin,node_modules,script,tmp,vendor}/**/*") }
       end
 
-      context 'configuration is present' do
+      context "configuration is present" do
         before do
-          write_file('packwerk.yml', <<~CONTENTS)
+          write_file("packwerk.yml", <<~CONTENTS)
             exclude:
               - 'a/b/**/c.rb'
           CONTENTS
         end
 
-        it { is_expected.to contain_exactly(Bundler.bundle_path.join('**').to_s, 'a/b/**/c.rb') }
+        it { is_expected.to contain_exactly(Bundler.bundle_path.join("**").to_s, "a/b/**/c.rb") }
       end
 
-      context 'when the exclude option is not defined' do
+      context "when the exclude option is not defined" do
         before do
-          write_file('packwerk.yml', <<~CONTENTS)
+          write_file("packwerk.yml", <<~CONTENTS)
             # empty file
           CONTENTS
         end
 
-        it { is_expected.to contain_exactly(Bundler.bundle_path.join('**').to_s, '{bin,node_modules,script,tmp,vendor}/**/*') }
+        it { is_expected.to contain_exactly(Bundler.bundle_path.join("**").to_s, "{bin,node_modules,script,tmp,vendor}/**/*") }
       end
 
-      context 'when the exclude option is a string and not a list of strings' do
+      context "when the exclude option is a string and not a list of strings" do
         before do
-          write_file('packwerk.yml', <<~CONTENTS)
+          write_file("packwerk.yml", <<~CONTENTS)
             exclude: 'a/b/**/c.rb'
           CONTENTS
         end
-        it { is_expected.to contain_exactly(Bundler.bundle_path.join('**').to_s, 'a/b/**/c.rb') }
+
+        it { is_expected.to contain_exactly(Bundler.bundle_path.join("**").to_s, "a/b/**/c.rb") }
       end
     end
 
-    describe 'package_paths' do
+    describe "package_paths" do
       subject { configuration.package_paths }
 
-      context 'when the configuration file is not present' do
-        it { is_expected.to contain_exactly('**/', '.') }
+      context "when the configuration file is not present" do
+        it { is_expected.to contain_exactly("**/", ".") }
       end
 
-      context 'configuration is present' do
+      context "configuration is present" do
         before do
-          write_file('packwerk.yml', <<~CONTENTS)
+          write_file("packwerk.yml", <<~CONTENTS)
             package_paths:
               - 'packs/*'
           CONTENTS
         end
 
-        it { is_expected.to contain_exactly('packs/*', '.') }
+        it { is_expected.to contain_exactly("packs/*", ".") }
       end
 
-      context 'when the package paths option is not defined' do
+      context "when the package paths option is not defined" do
         before do
-          write_file('packwerk.yml', <<~CONTENTS)
+          write_file("packwerk.yml", <<~CONTENTS)
             # empty file
           CONTENTS
         end
 
-        it { is_expected.to contain_exactly('**/', '.') }
+        it { is_expected.to contain_exactly("**/", ".") }
       end
 
-      context 'when the package paths option is a string and not a list of strings' do
+      context "when the package paths option is a string and not a list of strings" do
         before do
-          write_file('packwerk.yml', <<~CONTENTS)
+          write_file("packwerk.yml", <<~CONTENTS)
             package_paths: 'packs/*'
           CONTENTS
         end
-        it { is_expected.to contain_exactly('packs/*', '.') }
+
+        it { is_expected.to contain_exactly("packs/*", ".") }
       end
     end
   end
 
-  describe 'ParsePackwerk.package_from_path' do
+  describe "ParsePackwerk.package_from_path" do
     before do
-      write_file('packs/package1/package.yml', <<~CONTENTS)
+      write_file("packs/package1/package.yml", <<~CONTENTS)
         enforce_dependencies: true
         enforce_privacy: true
       CONTENTS
 
-      write_file('packs/package1_new/package.yml', <<~CONTENTS)
+      write_file("packs/package1_new/package.yml", <<~CONTENTS)
         enforce_dependencies: true
         enforce_privacy: false
       CONTENTS
 
-      write_file('package.yml', <<~CONTENTS)
+      write_file("package.yml", <<~CONTENTS)
         enforce_dependencies: false
         enforce_privacy: false
       CONTENTS
@@ -913,7 +916,7 @@ RSpec.describe ParsePackwerk do
 
     let(:expected_package1) do
       ParsePackwerk::Package.new(
-        name: 'packs/package1',
+        name: "packs/package1",
         enforce_dependencies: true,
         enforce_privacy: true,
         dependencies: [],
@@ -925,7 +928,7 @@ RSpec.describe ParsePackwerk do
 
     let(:expected_package1_new) do
       ParsePackwerk::Package.new(
-        name: 'packs/package1_new',
+        name: "packs/package1_new",
         enforce_dependencies: true,
         enforce_privacy: false,
         dependencies: [],
@@ -935,54 +938,60 @@ RSpec.describe ParsePackwerk do
       )
     end
 
-    context 'given a filepath in pack1' do
-      let(:filepath) { 'packs/package1/path/to/file.rb' }
+    context "given a filepath in pack1" do
+      let(:filepath) { "packs/package1/path/to/file.rb" }
 
-      it 'returns the correct package' do
+      it "returns the correct package" do
         package = ParsePackwerk.package_from_path(filepath)
 
-        expect(package).to have_attributes({
-                                             name: expected_package1.name,
-                                             enforce_dependencies: expected_package1.enforce_dependencies,
-                                             enforce_privacy: expected_package1.enforce_privacy
-                                           })
+        expect(package).to have_attributes(
+          {
+            name: expected_package1.name,
+            enforce_dependencies: expected_package1.enforce_dependencies,
+            enforce_privacy: expected_package1.enforce_privacy,
+          }
+        )
       end
     end
 
-    context 'given a file path in pack1_new' do
-      let(:filepath) { 'packs/package1_new/path/to/file.rb' }
+    context "given a file path in pack1_new" do
+      let(:filepath) { "packs/package1_new/path/to/file.rb" }
 
-      it 'returns the correct package' do
+      it "returns the correct package" do
         package = ParsePackwerk.package_from_path(filepath)
 
-        expect(package).to have_attributes({
-                                             name: expected_package1_new.name,
-                                             enforce_dependencies: expected_package1_new.enforce_dependencies,
-                                             enforce_privacy: expected_package1_new.enforce_privacy
-                                           })
+        expect(package).to have_attributes(
+          {
+            name: expected_package1_new.name,
+            enforce_dependencies: expected_package1_new.enforce_dependencies,
+            enforce_privacy: expected_package1_new.enforce_privacy,
+          }
+        )
       end
     end
 
-    context 'given a file path that is exactly the root of a pack' do
-      let(:filepath) { 'packs/package1' }
+    context "given a file path that is exactly the root of a pack" do
+      let(:filepath) { "packs/package1" }
 
-      it 'returns the correct pack' do
+      it "returns the correct pack" do
         package = ParsePackwerk.package_from_path(filepath)
 
-        expect(package).to have_attributes({
-                                             name: expected_package1.name,
-                                             enforce_dependencies: expected_package1.enforce_dependencies,
-                                             enforce_privacy: expected_package1.enforce_privacy
-                                           })
+        expect(package).to have_attributes(
+          {
+            name: expected_package1.name,
+            enforce_dependencies: expected_package1.enforce_dependencies,
+            enforce_privacy: expected_package1.enforce_privacy,
+          }
+        )
       end
     end
 
-    context 'given a file path not in a pack' do
-      let(:filepath) { 'path/to/file.rb' }
+    context "given a file path not in a pack" do
+      let(:filepath) { "path/to/file.rb" }
 
       let(:expected_root_package) do
         ParsePackwerk::Package.new(
-          name: '.',
+          name: ".",
           enforce_dependencies: false,
           enforce_privacy: false,
           dependencies: [],
@@ -992,52 +1001,54 @@ RSpec.describe ParsePackwerk do
         )
       end
 
-      it 'returns the root pack' do
+      it "returns the root pack" do
         package = ParsePackwerk.package_from_path(filepath)
 
-        expect(package).to have_attributes({
-                                             name: expected_root_package.name,
-                                             enforce_dependencies: expected_root_package.enforce_dependencies,
-                                             enforce_privacy: expected_root_package.enforce_privacy
-                                           })
+        expect(package).to have_attributes(
+          {
+            name: expected_root_package.name,
+            enforce_dependencies: expected_root_package.enforce_dependencies,
+            enforce_privacy: expected_root_package.enforce_privacy,
+          }
+        )
       end
     end
 
-    context 'in an app with nested packs' do
+    context "in an app with nested packs" do
       before do
-        write_file('package.yml', <<~CONTENTS)
+        write_file("package.yml", <<~CONTENTS)
           enforce_dependencies: false
           enforce_privacy: false
         CONTENTS
 
-        write_file('packs/my_pack/package.yml', <<~CONTENTS)
+        write_file("packs/my_pack/package.yml", <<~CONTENTS)
           enforce_dependencies: false
           enforce_privacy: false
         CONTENTS
 
-        write_file('packs/my_pack/file.rb')
+        write_file("packs/my_pack/file.rb")
 
-        write_file('packs/my_pack/subpack/package.yml', <<~CONTENTS)
+        write_file("packs/my_pack/subpack/package.yml", <<~CONTENTS)
           enforce_dependencies: false
           enforce_privacy: false
         CONTENTS
 
-        write_file('packs/my_pack/subpack/file.rb')
+        write_file("packs/my_pack/subpack/file.rb")
       end
 
-      it 'distinguishes between files in nested packs and parent packs' do
-        expect(ParsePackwerk.package_from_path('packs/my_pack/subpack/file.rb').name).to eq 'packs/my_pack/subpack'
-        expect(ParsePackwerk.package_from_path('packs/my_pack/file.rb').name).to eq 'packs/my_pack'
+      it "distinguishes between files in nested packs and parent packs" do
+        expect(ParsePackwerk.package_from_path("packs/my_pack/subpack/file.rb").name).to eq "packs/my_pack/subpack"
+        expect(ParsePackwerk.package_from_path("packs/my_pack/file.rb").name).to eq "packs/my_pack"
       end
     end
   end
 
-  describe 'ParsePackwerk.write_package_yml' do
-    let(:package_dir) { Pathname.new('packs/example_pack') }
-    let(:package_yml) { package_dir.join('package.yml') }
-    let(:package_todo_yml) { package_dir.join('package_todo.yml') }
+  describe "ParsePackwerk.write_package_yml" do
+    let(:package_dir) { Pathname.new("packs/example_pack") }
+    let(:package_yml) { package_dir.join("package.yml") }
+    let(:package_todo_yml) { package_dir.join("package_todo.yml") }
 
-    def build_pack(public_path: 'app/public', enforce_privacy: true, enforce_layers: true, owner: nil, dependencies: [], metadata: {}, config: {})
+    def build_pack(public_path: "app/public", enforce_privacy: true, enforce_layers: true, owner: nil, dependencies: [], metadata: {}, config: {})
       ParsePackwerk::Package.new(
         name: package_dir.to_s,
         enforce_dependencies: true,
@@ -1046,7 +1057,7 @@ RSpec.describe ParsePackwerk do
         public_path: public_path,
         dependencies: dependencies,
         metadata: metadata,
-        config: owner ? config.merge('owner' => owner) : config,
+        config: owner ? config.merge("owner" => owner) : config,
         violations: []
       )
     end
@@ -1059,12 +1070,12 @@ RSpec.describe ParsePackwerk do
         enforce_layers: package.enforce_layers,
         owner: package.owner,
         dependencies: package.dependencies,
-        metadata: package.metadata
+        metadata: package.metadata,
       }
     end
 
-    it 'does not generate invalid yaml for configs using enforcement_globs_ignore' do
-      path = Pathname.new('packs/my_pack/package.yml')
+    it "does not generate invalid yaml for configs using enforcement_globs_ignore" do
+      path = Pathname.new("packs/my_pack/package.yml")
 
       write_file path, <<~CONTENTS
         enforce_dependencies: false
@@ -1083,10 +1094,10 @@ RSpec.describe ParsePackwerk do
       expect { YAML.load_file(path) }.not_to raise_error
     end
 
-    context 'a simple package' do
+    context "a simple package" do
       let(:package) { build_pack }
 
-      it 'writes the right package' do
+      it "writes the right package" do
         ParsePackwerk.write_package_yml!(package)
         expect(package_yml.read).to eq <<~PACKAGEYML
           enforce_dependencies: true
@@ -1099,12 +1110,12 @@ RSpec.describe ParsePackwerk do
       end
     end
 
-    context 'package with public_path' do
+    context "package with public_path" do
       let(:package) do
-        build_pack(public_path: 'other/path')
+        build_pack(public_path: "other/path")
       end
 
-      it 'writes the right package' do
+      it "writes the right package" do
         ParsePackwerk.write_package_yml!(package)
         expect(package_yml.read).to eq <<~PACKAGEYML
           enforce_dependencies: true
@@ -1118,12 +1129,12 @@ RSpec.describe ParsePackwerk do
       end
     end
 
-    context 'package with strict checker enforcement' do
+    context "package with strict checker enforcement" do
       let(:package) do
-        build_pack(enforce_privacy: 'strict')
+        build_pack(enforce_privacy: "strict")
       end
 
-      it 'writes the right package' do
+      it "writes the right package" do
         ParsePackwerk.write_package_yml!(package)
         expect(package_yml.read).to eq <<~PACKAGEYML
           enforce_dependencies: true
@@ -1136,12 +1147,12 @@ RSpec.describe ParsePackwerk do
       end
     end
 
-    context 'package with dependencies' do
+    context "package with dependencies" do
       let(:package) do
-        build_pack(dependencies: %w[my_other_pack1 my_other_pack2])
+        build_pack(dependencies: %w(my_other_pack1 my_other_pack2))
       end
 
-      it 'writes the right package' do
+      it "writes the right package" do
         ParsePackwerk.write_package_yml!(package)
         expect(package_yml.read).to eq <<~PACKAGEYML
           enforce_dependencies: true
@@ -1157,15 +1168,17 @@ RSpec.describe ParsePackwerk do
       end
     end
 
-    context 'package with metadata' do
+    context "package with metadata" do
       let(:package) do
-        build_pack(metadata: {
-                     'owner' => 'Mission > Team',
-                     'protections' => { 'prevent_untyped_api' => 'fail_if_any', 'prevent_violations' => false }
-                   })
+        build_pack(
+          metadata: {
+            "owner" => "Mission > Team",
+            "protections" => { "prevent_untyped_api" => "fail_if_any", "prevent_violations" => false },
+          }
+        )
       end
 
-      it 'writes the right package' do
+      it "writes the right package" do
         ParsePackwerk.write_package_yml!(package)
 
         expect(package_yml.read).to eq <<~PACKAGEYML
@@ -1183,7 +1196,7 @@ RSpec.describe ParsePackwerk do
         expect(pack_as_hash(all_packages.first)).to eq pack_as_hash(package)
       end
 
-      context 'overwriting an existing package file' do
+      context "overwriting an existing package file" do
         before do
           write_file(package_yml, <<~CONTENTS)
             enforce_dependencies: true
@@ -1196,10 +1209,10 @@ RSpec.describe ParsePackwerk do
         end
 
         let(:existing_package) do
-          ParsePackwerk.find('packs/example_pack')
+          ParsePackwerk.find("packs/example_pack")
         end
 
-        it 'allows you to remove the dependencies list' do
+        it "allows you to remove the dependencies list" do
           new_package = existing_package.with(dependencies: [])
 
           ParsePackwerk.write_package_yml!(new_package)
@@ -1214,10 +1227,10 @@ RSpec.describe ParsePackwerk do
       end
     end
 
-    context 'package with owner' do
-      let(:package) { build_pack(owner: 'Mission > Team', dependencies: ['packs/foo']) }
+    context "package with owner" do
+      let(:package) { build_pack(owner: "Mission > Team", dependencies: ["packs/foo"]) }
 
-      it 'writes owner as a top-level key' do
+      it "writes owner as a top-level key" do
         ParsePackwerk.write_package_yml!(package)
 
         expect(package_yml.read).to eq <<~PACKAGEYML
@@ -1233,7 +1246,7 @@ RSpec.describe ParsePackwerk do
         expect(pack_as_hash(all_packages.first)).to eq pack_as_hash(package)
       end
 
-      context 'overwriting an existing package file' do
+      context "overwriting an existing package file" do
         before do
           write_file(package_yml, <<~CONTENTS)
             enforce_dependencies: true
@@ -1245,8 +1258,8 @@ RSpec.describe ParsePackwerk do
           CONTENTS
         end
 
-        it 'allows you to change the owner' do
-          new_package = ParsePackwerk.find('packs/example_pack').with(owner: 'New Team')
+        it "allows you to change the owner" do
+          new_package = ParsePackwerk.find("packs/example_pack").with(owner: "New Team")
 
           ParsePackwerk.write_package_yml!(new_package)
 
@@ -1260,15 +1273,15 @@ RSpec.describe ParsePackwerk do
           PACKAGEYML
         end
 
-        it 'writes the file back unchanged when the owner is untouched' do
+        it "writes the file back unchanged when the owner is untouched" do
           original = package_yml.read
 
-          ParsePackwerk.write_package_yml!(ParsePackwerk.find('packs/example_pack'))
+          ParsePackwerk.write_package_yml!(ParsePackwerk.find("packs/example_pack"))
 
           expect(package_yml.read).to eq original
         end
 
-        it 'changes only the owner line when other config has non-string keys' do
+        it "changes only the owner line when other config has non-string keys" do
           write_file(package_yml, <<~CONTENTS)
             enforce_dependencies: true
             enforce_privacy: true
@@ -1282,26 +1295,26 @@ RSpec.describe ParsePackwerk do
           CONTENTS
           original = package_yml.read
 
-          ParsePackwerk.write_package_yml!(ParsePackwerk.find('packs/example_pack').with(owner: 'New Team'))
+          ParsePackwerk.write_package_yml!(ParsePackwerk.find("packs/example_pack").with(owner: "New Team"))
 
-          expect(package_yml.read).to eq original.sub('owner: Old Team', 'owner: New Team')
+          expect(package_yml.read).to eq original.sub("owner: Old Team", "owner: New Team")
         end
 
-        it 'leaves the package it was called on unchanged' do
-          package = ParsePackwerk.find('packs/example_pack')
+        it "leaves the package it was called on unchanged" do
+          package = ParsePackwerk.find("packs/example_pack")
 
-          package.with(owner: 'New Team')
+          package.with(owner: "New Team")
 
-          expect(package.owner).to eq 'Old Team'
-          expect(ParsePackwerk.find('packs/example_pack').owner).to eq 'Old Team'
+          expect(package.owner).to eq "Old Team"
+          expect(ParsePackwerk.find("packs/example_pack").owner).to eq "Old Team"
         end
 
-        it 'rejects an owner that is not a string' do
-          expect { ParsePackwerk.find('packs/example_pack').with(owner: 123) }.to raise_error(TypeError)
+        it "rejects an owner that is not a string" do
+          expect { ParsePackwerk.find("packs/example_pack").with(owner: 123) }.to raise_error(TypeError)
         end
 
-        it 'allows you to remove the owner' do
-          new_package = ParsePackwerk.find('packs/example_pack').with(owner: nil)
+        it "allows you to remove the owner" do
+          new_package = ParsePackwerk.find("packs/example_pack").with(owner: nil)
 
           ParsePackwerk.write_package_yml!(new_package)
 
@@ -1314,27 +1327,29 @@ RSpec.describe ParsePackwerk do
           PACKAGEYML
         end
 
-        it 'still honours an owner changed directly in config' do
-          package = ParsePackwerk.find('packs/example_pack')
-          package.config['owner'] = 'New Team'
+        it "still honours an owner changed directly in config" do
+          package = ParsePackwerk.find("packs/example_pack")
+          package.config["owner"] = "New Team"
 
           ParsePackwerk.write_package_yml!(package)
 
-          expect(package.owner).to eq 'New Team'
-          expect(YAML.load_file(package_yml)['owner']).to eq 'New Team'
+          expect(package.owner).to eq "New Team"
+          expect(YAML.load_file(package_yml)["owner"]).to eq "New Team"
         end
       end
     end
 
-    context 'package with other top-level config' do
+    context "package with other top-level config" do
       let(:package) do
-        build_pack(config: {
-                     'my_special_key' => { 'blah' => 1 },
-                     'my_other_special_key' => true
-                   })
+        build_pack(
+          config: {
+            "my_special_key" => { "blah" => 1 },
+            "my_other_special_key" => true,
+          }
+        )
       end
 
-      it 'writes the right package' do
+      it "writes the right package" do
         ParsePackwerk.write_package_yml!(package)
 
         expect(package_yml.read).to eq <<~PACKAGEYML
@@ -1351,14 +1366,14 @@ RSpec.describe ParsePackwerk do
       end
     end
 
-    context 'app does not use extensions' do
+    context "app does not use extensions" do
       let(:write_packwerk_yml) do
-        write_file('packwerk.yml', '{}')
+        write_file("packwerk.yml", "{}")
       end
 
       let(:package) { build_pack(enforce_privacy: false, enforce_layers: false) }
 
-      it 'writes the right package' do
+      it "writes the right package" do
         ParsePackwerk.write_package_yml!(package)
         expect(package_yml.read).to eq <<~PACKAGEYML
           enforce_dependencies: true
@@ -1369,12 +1384,12 @@ RSpec.describe ParsePackwerk do
       end
     end
 
-    describe 'preserve_key_order option' do
+    describe "preserve_key_order option" do
       after do
         ParsePackwerk.preserve_key_order = false
       end
 
-      context 'when preserve_key_order is false (default)' do
+      context "when preserve_key_order is false (default)" do
         before do
           ParsePackwerk.preserve_key_order = false
           write_file(package_yml, <<~CONTENTS)
@@ -1387,7 +1402,7 @@ RSpec.describe ParsePackwerk do
           CONTENTS
         end
 
-        it 'reorders keys according to key_sort_order' do
+        it "reorders keys according to key_sort_order" do
           package = ParsePackwerk::Package.from(package_yml)
           ParsePackwerk.write_package_yml!(package)
 
@@ -1402,7 +1417,7 @@ RSpec.describe ParsePackwerk do
         end
       end
 
-      context 'when preserve_key_order is true' do
+      context "when preserve_key_order is true" do
         before do
           ParsePackwerk.preserve_key_order = true
           write_file(package_yml, <<~CONTENTS)
@@ -1415,7 +1430,7 @@ RSpec.describe ParsePackwerk do
           CONTENTS
         end
 
-        it 'preserves the original key order from the file' do
+        it "preserves the original key order from the file" do
           package = ParsePackwerk::Package.from(package_yml)
           ParsePackwerk.write_package_yml!(package)
 
@@ -1429,10 +1444,10 @@ RSpec.describe ParsePackwerk do
           PACKAGEYML
         end
 
-        it 'appends new keys in canonical order at the end' do
+        it "appends new keys in canonical order at the end" do
           package = ParsePackwerk::Package.from(package_yml)
           # Add metadata which wasn't in the original file
-          new_package = package.with(metadata: { 'owner' => 'Team A' })
+          new_package = package.with(metadata: { "owner" => "Team A" })
           ParsePackwerk.write_package_yml!(new_package)
 
           expect(package_yml.read).to eq <<~PACKAGEYML
@@ -1447,9 +1462,9 @@ RSpec.describe ParsePackwerk do
           PACKAGEYML
         end
 
-        it 'appends a newly added owner as a new key' do
+        it "appends a newly added owner as a new key" do
           package = ParsePackwerk::Package.from(package_yml)
-          new_package = package.with(owner: 'Team A')
+          new_package = package.with(owner: "Team A")
           ParsePackwerk.write_package_yml!(new_package)
 
           expect(package_yml.read).to eq <<~PACKAGEYML
@@ -1463,7 +1478,7 @@ RSpec.describe ParsePackwerk do
           PACKAGEYML
         end
 
-        it 'handles removed keys gracefully' do
+        it "handles removed keys gracefully" do
           package = ParsePackwerk::Package.from(package_yml)
           # Remove dependencies
           new_package = package.with(dependencies: [])
@@ -1478,13 +1493,13 @@ RSpec.describe ParsePackwerk do
         end
       end
 
-      context 'when preserve_key_order is true but package has no original_key_order' do
+      context "when preserve_key_order is true but package has no original_key_order" do
         before do
           ParsePackwerk.preserve_key_order = true
         end
 
-        it 'falls back to canonical key order for new packages' do
-          package = build_pack(dependencies: ['packs/foo'])
+        it "falls back to canonical key order for new packages" do
+          package = build_pack(dependencies: ["packs/foo"])
           ParsePackwerk.write_package_yml!(package)
 
           expect(package_yml.read).to eq <<~PACKAGEYML
@@ -1497,7 +1512,7 @@ RSpec.describe ParsePackwerk do
         end
       end
 
-      context 'when package is modified after reading' do
+      context "when package is modified after reading" do
         before do
           ParsePackwerk.preserve_key_order = true
           write_file(package_yml, <<~CONTENTS)
@@ -1510,10 +1525,10 @@ RSpec.describe ParsePackwerk do
           CONTENTS
         end
 
-        it 'preserves key order even when dependencies change' do
+        it "preserves key order even when dependencies change" do
           package = ParsePackwerk::Package.from(package_yml)
           # Change dependencies value but keep the key
-          new_package = package.with(dependencies: ['packs/bar', 'packs/baz'])
+          new_package = package.with(dependencies: ["packs/bar", "packs/baz"])
           ParsePackwerk.write_package_yml!(new_package)
 
           expect(package_yml.read).to eq <<~PACKAGEYML
@@ -1528,12 +1543,12 @@ RSpec.describe ParsePackwerk do
         end
       end
 
-      context 'preserves original key order when reading and writing package' do
+      context "preserves original key order when reading and writing package" do
         before do
           ParsePackwerk.preserve_key_order = true
         end
 
-        it 'stores original_key_order when reading package' do
+        it "stores original_key_order when reading package" do
           write_file(package_yml, <<~CONTENTS)
             enforce_privacy: true
             layer: admin
@@ -1541,7 +1556,7 @@ RSpec.describe ParsePackwerk do
           CONTENTS
 
           package = ParsePackwerk::Package.from(package_yml)
-          expect(package.original_key_order).to eq %w[enforce_privacy layer enforce_dependencies]
+          expect(package.original_key_order).to eq %w(enforce_privacy layer enforce_dependencies)
         end
       end
     end
