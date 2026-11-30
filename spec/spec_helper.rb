@@ -1,17 +1,18 @@
+# typed: false
 # frozen_string_literal: true
 
-require 'bundler/setup'
-require 'parse_packwerk'
-require 'pry'
-require 'hashdiff'
+require "bundler/setup"
+require "parse_packwerk"
+require "pry"
+require "hashdiff"
 # This improves the rspec diffs which should make debugging easier
-require 'awesome_print'
+require "awesome_print"
 
-require_relative 'support/have_matching_package'
+require_relative "support/have_matching_package"
 
 RSpec.configure do |config|
   # Enable flags like --only-failures and --next-failure
-  config.example_status_persistence_file_path = '.rspec_status'
+  config.example_status_persistence_file_path = ".rspec_status"
 
   # Disable RSpec exposing methods globally on `Module` and `main`
   config.disable_monkey_patching!
@@ -21,7 +22,7 @@ RSpec.configure do |config|
   end
 
   config.around do |example|
-    prefix = [File.basename($0), Process.pid].join('-') # rubocop:disable Style/SpecialGlobalVars
+    prefix = [File.basename($0), Process.pid].join("-") # rubocop:disable Style/SpecialGlobalVars
     tmpdir = Dir.mktmpdir(prefix)
     Dir.chdir(tmpdir) do
       example.run
@@ -31,7 +32,7 @@ RSpec.configure do |config|
   end
 end
 
-def write_file(path, content = '')
+def write_file(path, content = "")
   pathname = Pathname.new(path)
   FileUtils.mkdir_p(pathname.dirname)
   pathname.write(content)
