@@ -238,7 +238,7 @@ RSpec.describe ParsePackwerk do
       }
 
       it "should be valid" do
-        expect { valid_package }.to_not raise_error
+        expect { valid_package }.not_to raise_error
       end
     end
 
@@ -609,8 +609,8 @@ RSpec.describe ParsePackwerk do
 
         it "includes the correct set of packages" do
           expect(all_packages.count).to eq 2
-          expect(all_packages.find { |p| p.name == "." }).to_not be_nil
-          expect(all_packages.find { |p| p.name == "packs/my_pack" }).to_not be_nil
+          expect(all_packages.find { |p| p.name == "." }).not_to be_nil
+          expect(all_packages.find { |p| p.name == "packs/my_pack" }).not_to be_nil
         end
       end
 
@@ -646,8 +646,8 @@ RSpec.describe ParsePackwerk do
 
         it "includes the correct set of packages" do
           expect(all_packages.count).to eq 2
-          expect(all_packages.find { |p| p.name == "." }).to_not be_nil
-          expect(all_packages.find { |p| p.name == "packs/my_pack" }).to_not be_nil
+          expect(all_packages.find { |p| p.name == "." }).not_to be_nil
+          expect(all_packages.find { |p| p.name == "packs/my_pack" }).not_to be_nil
         end
       end
     end
@@ -667,8 +667,8 @@ RSpec.describe ParsePackwerk do
 
       it "includes the correct set of packages" do
         expect(all_packages.count).to eq 2
-        expect(all_packages.find { |p| p.name == "." }).to_not be_nil
-        expect(all_packages.find { |p| p.name == "packs/my_pack" }).to_not be_nil
+        expect(all_packages.find { |p| p.name == "." }).not_to be_nil
+        expect(all_packages.find { |p| p.name == "packs/my_pack" }).not_to be_nil
       end
     end
 
@@ -692,9 +692,9 @@ RSpec.describe ParsePackwerk do
 
       it "includes the correct set of packages" do
         expect(all_packages.count).to eq 3
-        expect(all_packages.find { |p| p.name == "." }).to_not be_nil
-        expect(all_packages.find { |p| p.name == "packs/my_pack" }).to_not be_nil
-        expect(all_packages.find { |p| p.name == "packs/my_pack/subpack" }).to_not be_nil
+        expect(all_packages.find { |p| p.name == "." }).not_to be_nil
+        expect(all_packages.find { |p| p.name == "packs/my_pack" }).not_to be_nil
+        expect(all_packages.find { |p| p.name == "packs/my_pack/subpack" }).not_to be_nil
       end
     end
 
